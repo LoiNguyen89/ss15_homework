@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang chủ - Danh sách bài thi</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f6fa;
+            margin: 0;
+            padding: 0;
+        }
+        header, footer {
+            background-color: #2f3640;
+            color: white;
+            padding: 15px 20px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 10px;
+        }
+        .search-box {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .search-box input {
+            padding: 8px;
+            width: 250px;
+        }
+        .search-box button {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+        .exam-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .exam-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .exam-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        .exam-description {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+        .play-btn {
+            display: inline-block;
+            background: #0984e3;
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .play-btn:hover {
+            background: #74b9ff;
+        }
+        .pagination {
+            margin-top: 25px;
+            text-align: center;
+        }
+        .pagination a, .pagination span {
+            margin: 0 5px;
+            padding: 5px 10px;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .pagination a {
+            background: #dfe6e9;
+            color: #2d3436;
+        }
+        .pagination a:hover {
+            background: #b2bec3;
+        }
+        .pagination .current {
+            background: #0984e3;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Danh sách bài thi</h1>
+</header>
+
+<div class="container">
+
+    <!-- Ô tìm kiếm -->
+    <div class="search-box">
+        <form th:action="@{/home}" method="get">
+            <input type="text" name="keyword" placeholder="Nhập tên bài thi..."
+                   th:value="${keyword}">
+            <button type="submit">Tìm kiếm</button>
+        </form>
+    </div>
+
+    <!-- Danh sách bài thi -->
+    <div class="exam-list">
+        <div th:each="exam : ${exams}" class="exam-item">
+            <div class="exam-title" th:text="${exam.title}">Tên bài thi</div>
+            <div class="exam-description" th:text="${exam.description}">Mô tả</div>
+            <a th:href="@{/play/enterUsername/{examId}(examId=${exam.id})}" class="play-btn">Làm bài</a>
+        </div>
+    </div>
+
+    <!-- Phân trang -->
+    <div class="pagination" th:if="${totalPages > 1}">
+        <a th:if="${currentPage > 0}"
+           th:href="@{/home(page=${currentPage - 1}, keyword=${keyword})}">Trước</a>
+
+        <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+            <a th:if="${i != currentPage}"
+               th:href="@{/home(page=${i}, keyword=${keyword})}"
+               th:text="${i+1}"></a>
+            <span th:if="${i == currentPage}" th:text="${i+1}" class="current"></span>
+        </span>
+
+        <a th:if="${currentPage < totalPages - 1}"
+           th:href="@{/home(page=${currentPage + 1}, keyword=${keyword})}">Sau</a>
+    </div>
+
+</div>
+
+<footer>
+    <p>&copy; 2025 - Hệ thống thi trực tuyến</p>
+</footer>
+
+</body>
+</html>
